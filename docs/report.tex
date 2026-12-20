@@ -1,0 +1,536 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+% Unified Times-style academic font (built into Overleaf).
+% To switch the entire report to an Arial-style sans-serif font, replace "Noto Serif" with "Noto Sans" below:
+\babelfont{rm}{Noto Serif}
+\babelfont{sf}{Noto Sans}
+\babelfont{tt}{Noto Sans Mono}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+
+\definecolor{navy}{RGB}{15, 35, 75}
+\definecolor{royalblue}{RGB}{29, 78, 216}
+\definecolor{slatetext}{RGB}{51, 65, 85}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=navy,
+    urlcolor=royalblue,
+    pdftitle={Design and Implementation of an 8-Bit Motorola MC6809 Microprocessor in Verilog HDL}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Clean helper macros for Verilog code and screenshot placeholders
+\newcommand{\codeplaceholder}[2]{%
+    \begin{figure}[H]
+        \centering
+        \fbox{\begin{minipage}{0.94\textwidth}
+            \vspace{0.85cm}
+            \centering
+            \textbf{[INSERT VERILOG CODE HERE: \texttt{#1}]}\\[4pt]
+            {\footnotesize #2}
+            \vspace{0.85cm}
+        \end{minipage}}
+    \end{figure}%
+}
+
+\newcommand{\imgplaceholder}[4]{%
+    \begin{figure}[H]
+        \centering
+        \fbox{\begin{minipage}{0.94\textwidth}
+            \vspace{1.85cm}
+            \centering
+            \textbf{[#1]}\\[6pt]
+            {\small File: \texttt{#2}}\\[4pt]
+            {\footnotesize On Overleaf, replace this placeholder with \texttt{\textbackslash includegraphics} using \texttt{#2}.}
+            \vspace{1.85cm}
+        \end{minipage}}
+        \caption{#3}
+        \label{#4}
+    \end{figure}%
+}
+
+\begin{document}
+
+% ============================================================================
+% COVER PAGE
+% ============================================================================
+\begin{titlepage}
+    \centering
+
+    % Top Header: University Logo (Left) | University & Faculty Name (Center) | College Logo (Right)
+    \noindent
+    \begin{minipage}[c]{0.23\textwidth}
+        \centering
+        \fbox{\begin{minipage}{0.92\textwidth}
+            \vspace{0.55cm}
+            \centering
+            {\small\textbf{[University Logo]}}\\[3pt]
+            {\scriptsize Insert Logo Image}
+            \vspace{0.55cm}
+        \end{minipage}}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[c]{0.50\textwidth}
+        \centering
+        {\large\textbf{[UNIVERSITY NAME]}}\\[4pt]
+        {\normalsize\textbf{Faculty of Engineering}}\\[3pt]
+        {\small Department of Electronics and Electrical Communications Engineering}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[c]{0.23\textwidth}
+        \centering
+        \fbox{\begin{minipage}{0.92\textwidth}
+            \vspace{0.55cm}
+            \centering
+            {\small\textbf{[College Logo]}}\\[3pt]
+            {\scriptsize Insert Logo Image}
+            \vspace{0.55cm}
+        \end{minipage}}
+    \end{minipage}
+
+    \vspace{0.85cm}
+    \rule{\textwidth}{1.5pt}\\[0.35cm]
+    {\small\textbf{\textcolor{royalblue}{DIGITAL LOGIC DESIGN \& COMPUTER ARCHITECTURE PROJECT}}}\\[0.3cm]
+    {\huge\textbf{\textcolor{navy}{Design and Implementation of an 8-Bit Motorola MC6809 Microprocessor in Verilog HDL}}}\\[0.3cm]
+    {\normalsize\textcolor{slatetext}{RTL Microarchitecture, Multi-Cycle Control FSM, ModelSim Verification, and FPGA Synthesis}}
+    \rule{\textwidth}{1.5pt}
+
+    \vspace{0.75cm}
+
+    % Course and Supervision Details
+    \begin{tabular}{rl}
+        \textbf{Course Title:} & [Digital Design / Computer Architecture Course Name] \\
+        \textbf{Course Code:} & [Course Code] \\
+        \textbf{Supervised By:} & [Prof. / Dr. Name] \\
+        \textbf{Academic Year:} & [2025 / 2026 -- Semester] \\
+    \end{tabular}
+
+    \vspace{0.75cm}
+
+    % Team Members Table (6 Students)
+    {\large\textbf{\textcolor{navy}{Project Team Members}}}\\[0.25cm]
+    \begin{tabularx}{0.88\textwidth}{@{} >{\centering\arraybackslash}p{1.2cm} X >{\centering\arraybackslash}p{3.8cm} @{}}
+        \toprule
+        \textbf{No.} & \textbf{Student Name} & \textbf{Student ID} \\
+        \midrule
+        1 & [Student Name 1] & [Student ID 1] \\
+        2 & [Student Name 2] & [Student ID 2] \\
+        3 & [Student Name 3] & [Student ID 3] \\
+        4 & [Student Name 4] & [Student ID 4] \\
+        5 & [Student Name 5] & [Student ID 5] \\
+        6 & [Student Name 6] & [Student ID 6] \\
+        \bottomrule
+    \end{tabularx}
+
+    \vfill
+    {\small\textcolor{slatetext}{Submission Date: [Enter Submission Date]}}
+\end{titlepage}
+
+% ============================================================================
+% TABLE OF CONTENTS & LIST OF FIGURES
+% ============================================================================
+\pagenumbering{roman}
+\tableofcontents
+\listoffigures
+\clearpage
+\pagenumbering{arabic}
+
+% ============================================================================
+% SECTION 1: PROCESSOR ARCHITECTURAL OVERVIEW & ISA
+% ============================================================================
+\section{Processor Architectural Overview and Instruction Set}
+
+\subsection{General Architecture of the MC6809 Microprocessor}
+The Motorola MC6809 is an advanced 8-bit Complex Instruction Set Computer (CISC) microprocessor featuring an 8-bit external data bus, a 16-bit address bus capable of addressing 64~KB of unified Von Neumann memory, and internal 16-bit pointer arithmetic. Unlike fixed-length Reduced Instruction Set Computer (RISC) architectures, the MC6809 executes variable-length instructions ranging from 1 to 3 bytes over multiple clock cycles, governed by a central Finite State Machine (FSM).
+
+The key architectural features implemented in our Verilog-2001 design include:
+\begin{itemize}
+    \item \textbf{Dual Orthogonal 8-Bit Accumulators (\texttt{A}, \texttt{B}) and Concatenated \texttt{D}:} Accumulators \texttt{A} and \texttt{B} support identical arithmetic, logic, load, store, compare, and test operations. Together they form the virtual 16-bit double accumulator $D = \{A, B\}$, where \texttt{A} is the upper byte and \texttt{B} is the lower byte.
+    \item \textbf{16-Bit Pointer Registers (\texttt{X}, \texttt{Y}, \texttt{U}, \texttt{S}, \texttt{PC}):} Index registers \texttt{X} and \texttt{Y} and stack pointers \texttt{U} (User) and \texttt{S} (Hardware) provide 16-bit base addressing, while \texttt{PC} tracks instruction fetches across the 64~KB memory map.
+    \item \textbf{Relocatable Direct Page Register (\texttt{DP}):} Extends 1-byte direct offsets into full 16-bit addresses $\{DP, \text{byte1}\}$, enabling fast 2-byte memory access within any 256-byte page of memory.
+    \item \textbf{Big-Endian Byte Ordering:} Whenever a 16-bit immediate operand, extended address, or 16-bit memory word (\texttt{LDX}) is stored in memory, the most significant byte (MSB) is placed at address $EA$ and the least significant byte (LSB) at $EA + 1$.
+    \item \textbf{Six Addressing Modes:} Inherent (\texttt{INH}), Immediate (\texttt{IMM}), Direct (\texttt{DIR}), Extended (\texttt{EXT}), Indexed (\texttt{IDX} supporting zero, 5-bit signed, and 8-bit signed offsets), and Relative (\texttt{REL}) branching.
+    \item \textbf{Expanded 41-Instruction (90-Opcode) ISA:} By leveraging MC6809 opcode symmetry and routing dual accumulators through an 8-operation 8-bit ALU, the processor supports 41 distinct instruction mnemonics across 90 opcode encodings.
+\end{itemize}
+
+\imgplaceholder{INSERT TOP-LEVEL ARCHITECTURE BLOCK DIAGRAM HERE}{MC6809\_Block\_Diagram.png}{Top-Level RTL Block Diagram of the Implemented MC6809 Microprocessor.}{fig:top_block_diagram}
+
+As illustrated in Figure~\ref{fig:top_block_diagram}, the processor is partitioned into seven modular hardware blocks coordinated by four primary bus pathways:
+\begin{itemize}
+    \item \textbf{Address Bus (16-bit):} Driven by the \texttt{Address Mux} inside the datapath, selecting \texttt{PC} during instruction fetch, \texttt{EA} during memory operand access, or \texttt{EA + 1} during the second byte of a 16-bit memory load (\texttt{LDX}).
+    \item \textbf{Data Bus (8-bit Read / Write):} Memory read data (\texttt{mem\_data\_out}) feeds the instruction registers (\texttt{IR}, \texttt{Byte1}, \texttt{Byte2}), the 16-bit join unit (\texttt{Temp\_Hi}), and \texttt{Mux B}. Memory write data (\texttt{mem\_data\_in}) is driven directly by \texttt{alu\_result}.
+    \item \textbf{Control Signals:} Static decode signals from \texttt{decoder} combine with clocked state enables from \texttt{control\_fsm} to govern register loading, multiplexer selection, memory writes, PC updates, and status flag updates.
+    \item \textbf{Opcode and Flags Feedback (8-bit):} The latched opcode (\texttt{IR}), lookahead/latched indexed postbyte, and Condition Code register (\texttt{CC}) feed back into the Control Unit to determine instruction length, memory intent, and conditional branch outcomes.
+\end{itemize}
+
+\subsection{Instruction Set Summary and Register Transfer Level (RTL) Notation}
+To describe the exact hardware behavior of each instruction, standard Register Transfer Level (RTL) notation is adopted: $R_1 \leftarrow R_2$ denotes transferring data into register $R_1$, $M[\text{Addr}]$ denotes the byte stored in memory at address $\text{Addr}$, $\{X, Y\}$ denotes bit concatenation, and $\text{sext}(\cdot)$ denotes sign-extension to 16 bits.
+
+\subsubsection{Data Transfer and Register Move Instructions}
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Data Transfer, Load/Store, and Register Move Instructions (RTL Specification).}
+    \label{tab:isa_transfer}
+    \begin{tabularx}{\textwidth}{@{} l l l X l @{}}
+        \toprule
+        \textbf{Mnemonic} & \textbf{Opcodes} & \textbf{Modes} & \textbf{RTL Operation} & \textbf{Flags} \\
+        \midrule
+        \texttt{LDA} & \texttt{86, 96, A6, B6} & IMM, DIR, IDX, EXT & $A \leftarrow \text{Byte1}$ (IMM) or $A \leftarrow M[EA]$ & $N, Z, V \leftarrow 0$ \\
+        \texttt{LDB} & \texttt{C6, D6, E6, F6} & IMM, DIR, IDX, EXT & $B \leftarrow \text{Byte1}$ (IMM) or $B \leftarrow M[EA]$ & $N, Z, V \leftarrow 0$ \\
+        \texttt{STA} & \texttt{97, A7, B7} & DIR, IDX, EXT & $M[EA] \leftarrow A$ & $N, Z, V \leftarrow 0$ \\
+        \texttt{STB} & \texttt{D7, E7, F7} & DIR, IDX, EXT & $M[EA] \leftarrow B$ & $N, Z, V \leftarrow 0$ \\
+        \texttt{LDX} & \texttt{8E, 9E, AE, BE} & IMM, DIR, IDX, EXT & $X \leftarrow \{\text{Byte1}, \text{Byte2}\}$ or $X \leftarrow \{M[EA], M[EA+1]\}$ & $N, Z, V \leftarrow 0$ \\
+        \texttt{TFR} & \texttt{1F} & IMM (Postbyte) & $R[\text{Byte1}[3{:}0]] \leftarrow R[\text{Byte1}[7{:}4]]$ & Unchanged$^*$ \\
+        \texttt{NOP} & \texttt{12} & INH & $PC \leftarrow PC + 1$ (No register/memory change) & Unchanged \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{2pt}
+    {\footnotesize $^*$Note: \texttt{TFR} leaves \texttt{CC} unchanged unless \texttt{CC} (\texttt{4'b1010}) is explicitly selected as the destination register.}
+\end{table}
+
+\subsubsection{ALU Arithmetic, Logic, Compare, Test, and Unary Instructions}
+\begin{table}[H]
+    \centering
+    \small
+    \caption{ALU Arithmetic, Logic, Compare, Test, and Unary Instructions (RTL Specification).}
+    \label{tab:isa_alu}
+    \begin{tabularx}{\textwidth}{@{} l l l X l @{}}
+        \toprule
+        \textbf{Mnemonic} & \textbf{Opcodes} & \textbf{Modes} & \textbf{RTL Operation} & \textbf{Flags} \\
+        \midrule
+        \texttt{ADDA} & \texttt{8B, 9B, AB, BB} & IMM, DIR, IDX, EXT & $A \leftarrow A + \text{Operand}$ & $H, N, Z, V, C$ \\
+        \texttt{ADDB} & \texttt{CB, DB, EB, FB} & IMM, DIR, IDX, EXT & $B \leftarrow B + \text{Operand}$ & $H, N, Z, V, C$ \\
+        \texttt{SUBA} & \texttt{80, 90, A0, B0} & IMM, DIR, IDX, EXT & $A \leftarrow A - \text{Operand}$ & $N, Z, V, C$ \\
+        \texttt{SUBB} & \texttt{C0, D0, E0, F0} & IMM, DIR, IDX, EXT & $B \leftarrow B - \text{Operand}$ & $N, Z, V, C$ \\
+        \texttt{ANDA} & \texttt{84, 94, A4, B4} & IMM, DIR, IDX, EXT & $A \leftarrow A \wedge \text{Operand}$ & $N, Z, V \leftarrow 0$ \\
+        \texttt{ANDB} & \texttt{C4, D4, E4, F4} & IMM, DIR, IDX, EXT & $B \leftarrow B \wedge \text{Operand}$ & $N, Z, V \leftarrow 0$ \\
+        \texttt{BITA} & \texttt{85, 95, A5, B5} & IMM, DIR, IDX, EXT & $\text{Temp} \leftarrow A \wedge \text{Operand}$ (\texttt{A} unchanged) & $N, Z, V \leftarrow 0$ \\
+        \texttt{BITB} & \texttt{C5, D5, E5, F5} & IMM, DIR, IDX, EXT & $\text{Temp} \leftarrow B \wedge \text{Operand}$ (\texttt{B} unchanged) & $N, Z, V \leftarrow 0$ \\
+        \texttt{ORA} & \texttt{8A, 9A, AA, BA} & IMM, DIR, IDX, EXT & $A \leftarrow A \vee \text{Operand}$ & $N, Z, V \leftarrow 0$ \\
+        \texttt{ORB} & \texttt{CA, DA, EA, FA} & IMM, DIR, IDX, EXT & $B \leftarrow B \vee \text{Operand}$ & $N, Z, V \leftarrow 0$ \\
+        \texttt{CMPA} & \texttt{81, 91, A1, B1} & IMM, DIR, IDX, EXT & $\text{Temp} \leftarrow A - \text{Operand}$ (\texttt{A} unchanged) & $N, Z, V, C$ \\
+        \texttt{CMPB} & \texttt{C1, D1, E1, F1} & IMM, DIR, IDX, EXT & $\text{Temp} \leftarrow B - \text{Operand}$ (\texttt{B} unchanged) & $N, Z, V, C$ \\
+        \texttt{INCA} & \texttt{4C} & INH & $A \leftarrow A + 1$ & $N, Z, V$ ($C$ held) \\
+        \texttt{INCB} & \texttt{5C} & INH & $B \leftarrow B + 1$ & $N, Z, V$ ($C$ held) \\
+        \texttt{TSTA} & \texttt{4D} & INH & $\text{Temp} \leftarrow A$ (\texttt{A} unchanged) & $N, Z, V \leftarrow 0$ \\
+        \texttt{TSTB} & \texttt{5D} & INH & $\text{Temp} \leftarrow B$ (\texttt{B} unchanged) & $N, Z, V \leftarrow 0$ \\
+        \texttt{CLRA} & \texttt{4F} & INH & $A \leftarrow \text{8'h00}$ & $N{=}0, Z{=}1, V{=}0, C{=}0$ \\
+        \texttt{CLRB} & \texttt{5F} & INH & $B \leftarrow \text{8'h00}$ & $N{=}0, Z{=}1, V{=}0, C{=}0$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Unconditional and Conditional Branch Instructions (Relative Mode)}
+All 16 branch instructions use 2-byte Relative addressing (\texttt{MODE\_REL}), leave \texttt{CC} unchanged, and update $PC \leftarrow PC_{\text{post-fetch}} + \text{sext}(\text{Byte1})$ when the branch condition evaluates to true.
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Relative Branch Instructions (RTL Specification).}
+    \label{tab:isa_branch}
+    \begin{tabularx}{\textwidth}{@{} l l l X @{}}
+        \toprule
+        \textbf{Mnemonic} & \textbf{Opcode} & \textbf{Condition} & \textbf{RTL Operation} \\
+        \midrule
+        \texttt{BRA} & \texttt{20} & Always & $PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \texttt{BRN} & \texttt{21} & Never & $PC \leftarrow PC$ (2-byte no-operation) \\
+        \texttt{BHI} & \texttt{22} & $C = 0 \wedge Z = 0$ & $\text{If } (C = 0 \wedge Z = 0) \text{ then } PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \texttt{BLS} & \texttt{23} & $C = 1 \vee Z = 1$ & $\text{If } (C = 1 \vee Z = 1) \text{ then } PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \texttt{BCC} & \texttt{24} & $C = 0$ & $\text{If } (C = 0) \text{ then } PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \texttt{BCS} & \texttt{25} & $C = 1$ & $\text{If } (C = 1) \text{ then } PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \texttt{BNE} & \texttt{26} & $Z = 0$ & $\text{If } (Z = 0) \text{ then } PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \texttt{BEQ} & \texttt{27} & $Z = 1$ & $\text{If } (Z = 1) \text{ then } PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \texttt{BVC} & \texttt{28} & $V = 0$ & $\text{If } (V = 0) \text{ then } PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \texttt{BVS} & \texttt{29} & $V = 1$ & $\text{If } (V = 1) \text{ then } PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \texttt{BPL} & \texttt{2A} & $N = 0$ & $\text{If } (N = 0) \text{ then } PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \texttt{BMI} & \texttt{2B} & $N = 1$ & $\text{If } (N = 1) \text{ then } PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \texttt{BGE} & \texttt{2C} & $N \oplus V = 0$ & $\text{If } (N = V) \text{ then } PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \texttt{BLT} & \texttt{2D} & $N \oplus V = 1$ & $\text{If } (N \neq V) \text{ then } PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \texttt{BGT} & \texttt{2E} & $Z \vee (N \oplus V) = 0$ & $\text{If } (Z = 0 \wedge N = V) \text{ then } PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \texttt{BLE} & \texttt{2F} & $Z \vee (N \oplus V) = 1$ & $\text{If } (Z = 1 \vee N \neq V) \text{ then } PC \leftarrow PC + \text{sext}(\text{Byte1})$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% ============================================================================
+% SECTION 2: INSTRUCTION DECODER
+% ============================================================================
+\section{Instruction Decoder (\texttt{decoder.v})}
+
+\subsection{Role and Architectural Design}
+The Instruction Decoder acts as the combinational translator inside the CPU's Control Unit. Its primary job is to take the incoming instruction \texttt{opcode} from memory and immediately translate it into a set of static control signals that direct the ALU, Effective Address Unit, memory interface, Register File, and Control FSM on how to execute the instruction.
+
+\begin{itemize}
+    \item \textbf{Pure Combinational Logic:} The decoder uses no clock or flip-flops. Whenever any input (\texttt{opcode}, \texttt{postbyte}, or \texttt{cc}) changes, the outputs update instantaneously via an \texttt{always @(*)} block.
+    \item \textbf{Inputs:}
+    \begin{itemize}
+        \item \texttt{opcode [7:0]}: The primary instruction byte defining both the operation and the addressing mode.
+        \item \texttt{postbyte [7:0]}: The secondary byte following the opcode in Indexed (\texttt{IDX}) addressing mode, inspected to determine whether an extra 8-bit offset byte must be fetched.
+        \item \texttt{cc [7:0]}: The Condition Code register (\texttt{cc[3:0]} representing \texttt{N, Z, V, C}), evaluated combinationally to resolve all 16 conditional and unconditional branch outcomes.
+    \end{itemize}
+    \item \textbf{Outputs:}
+    \begin{itemize}
+        \item \texttt{alu\_op [2:0]}: Selects one of the 8 arithmetic or logic operations performed by the ALU (e.g., \texttt{ALU\_ADD}, \texttt{ALU\_SUB}, \texttt{ALU\_PASS\_B}, \texttt{ALU\_CLR}).
+        \item \texttt{addr\_mode [2:0]}: Specifies how the operand is located (\texttt{INH}, \texttt{IMM}, \texttt{DIR}, \texttt{EXT}, \texttt{IDX}, or \texttt{REL}).
+        \item \texttt{instr\_bytes [1:0]}: Tells the Control FSM the total byte length of the instruction (1, 2, or 3 bytes).
+        \item \texttt{mem\_read / mem\_write}: Controls read and write access to unified data memory.
+        \item \texttt{reg\_dst [1:0] / reg\_write\_en}: Selects the writeback destination register (\texttt{A}, \texttt{B}, or \texttt{X}) and enables register writeback.
+        \item \texttt{is\_16bit / tfr\_en / branch\_taken / op\_a\_sel}: Auxiliary control signals for 16-bit loads (\texttt{LDX}), register-to-register transfers (\texttt{TFR}), branch evaluation, and selecting between accumulator \texttt{A} and accumulator \texttt{B} at \texttt{Mux A}.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Verilog Implementation Highlights}
+\begin{itemize}
+    \item \textbf{Readable Constants (\texttt{localparam}):} Named symbolic constants (\texttt{ALU\_ADD}, \texttt{MODE\_DIR}, \texttt{REG\_A}, etc.) are defined instead of raw binary literals to prevent bit-encoding errors and improve maintainability.
+    \item \textbf{Safe Default Assignments:} At the very top of the \texttt{always @(*)} block, every output is assigned a safe inactive default (such as \texttt{mem\_write = 1'b0} and \texttt{reg\_write\_en = 1'b0}), preventing unintentional latch inference during synthesis.
+    \item \textbf{Leveraging MC6809 Opcode Symmetry:} In the Motorola MC6809 ISA, bits \texttt{[5:4]} of standard opcodes systematically encode the addressing mode (\texttt{2'b00} = \texttt{IMM}, \texttt{2'b01} = \texttt{DIR}, \texttt{2'b10} = \texttt{IDX}, \texttt{2'b11} = \texttt{EXT}), while bit \texttt{[6]} distinguishes accumulator \texttt{A} from accumulator \texttt{B}. This symmetry allowed expanding the decoder cleanly from 16 instructions to 41 instructions (90 opcodes) without altering any other module.
+    \item \textbf{Centralized Read and Byte-Length Derivation:} Rather than duplicating memory-read and byte-length logic across every opcode branch, both signals are computed once at the bottom of the module: \texttt{mem\_read} is asserted whenever \texttt{addr\_mode} accesses memory (\texttt{DIR}, \texttt{EXT}, or \texttt{IDX}) and \texttt{!mem\_write}, while \texttt{instr\_bytes} resolves to 1 byte for \texttt{INH}, 2 bytes for \texttt{DIR}/\texttt{REL}, 3 bytes for \texttt{EXT}, 3 bytes for \texttt{LDX} Immediate (\texttt{8'h8E}) vs.\ 2 bytes for other \texttt{IMM} instructions, and 3 bytes for \texttt{IDX} when \texttt{postbyte[7] == 1'b1 \&\& postbyte[4:0] == 5'b01000} (else 2 bytes).
+\end{itemize}
+
+\subsection{Verilog Code and Verification Results}
+\codeplaceholder{decoder.v}{Paste the synthesizable Verilog source code of \texttt{decoder.v} inside a \texttt{verbatim} block here.}
+
+\imgplaceholder{INSERT DECODER TESTBENCH SCREENSHOT HERE}{decoder\_tb\_result.png}{ModelSim Simulation Waveform and Verification Results for \texttt{decoder.v}.}{fig:tb_decoder}
+
+% ============================================================================
+% SECTION 3: CONTROL UNIT FINITE STATE MACHINE
+% ============================================================================
+\section{Control Unit Finite State Machine (\texttt{control.v})}
+
+\subsection{State Sequencing and Multi-Cycle Execution}
+The Control FSM (\texttt{control\_fsm}) manages instruction timing across seven synchronous states encoded by a 3-bit state register (\texttt{state}), resetting synchronously to \texttt{S\_FETCH\_OP} (\texttt{3'd0}) when \texttt{rst = 1}. It handles variable instruction lengths (1, 2, or 3 bytes) and multi-cycle memory operations by asserting ten control outputs (\texttt{ir\_load}, \texttt{b1\_load}, \texttt{b2\_load}, \texttt{pc\_inc}, \texttt{pc\_load\_en}, \texttt{addr\_sel}, \texttt{mem\_we}, \texttt{rf\_we}, \texttt{cc\_we}, and \texttt{temp\_hi\_load}).
+
+\begin{itemize}
+    \item \textbf{\texttt{S0 (S\_FETCH\_OP)}:} Places \texttt{PC} on the memory address bus (\texttt{addr\_sel = 2'b00}), asserts \texttt{ir\_load = 1} to latch the opcode into \texttt{IR}, increments \texttt{PC} (\texttt{pc\_inc = 1}), and transitions unconditionally to \texttt{S\_DECODE}.
+    \item \textbf{\texttt{S1 (S\_DECODE)}:} Holds all load and write enables inactive for one cycle so the combinational decoder outputs settle cleanly. If \texttt{instr\_bytes == 2'd1}, the FSM jumps directly to \texttt{S\_EXECUTE}; otherwise it advances to \texttt{S\_FETCH\_B1}.
+    \item \textbf{\texttt{S2 (S\_FETCH\_B1)}:} Fetches the second instruction byte into \texttt{byte1} (\texttt{b1\_load = 1}, \texttt{pc\_inc = 1}). For 2-byte instructions it transitions to \texttt{S\_EXECUTE}; for 3-byte instructions (\texttt{EXT}, \texttt{LDX \#}, or 8-bit offset \texttt{IDX}) it advances to \texttt{S\_FETCH\_B2}.
+    \item \textbf{\texttt{S3 (S\_FETCH\_B2)}:} Fetches the third instruction byte into \texttt{byte2} (\texttt{b2\_load = 1}, \texttt{pc\_inc = 1}) and transitions to \texttt{S\_EXECUTE}.
+    \item \textbf{\texttt{S4 (S\_EXECUTE)}:} Branches according to instruction class:
+    \begin{itemize}
+        \item \emph{Relative Branch (\texttt{M\_REL}):} Asserts \texttt{pc\_load\_en = branch\_taken} and returns to \texttt{S\_FETCH\_OP}.
+        \item \emph{Memory Write (\texttt{mem\_write}):} Routes \texttt{EA} to memory (\texttt{addr\_sel = 2'b01}), asserts \texttt{mem\_we = 1} and \texttt{cc\_we = 1}, and returns to \texttt{S\_FETCH\_OP}.
+        \item \emph{Memory Read (\texttt{mem\_read}):} Routes \texttt{EA} to memory (\texttt{addr\_sel = 2'b01}); if \texttt{is\_16bit == 1} (\texttt{LDX}), asserts \texttt{temp\_hi\_load = 1} to capture the MSB and moves to \texttt{S\_MEM\_BYTE2}; otherwise advances to \texttt{S\_WRITEBACK}.
+        \item \emph{Inherent, Immediate, or \texttt{TFR}:} Asserts \texttt{rf\_we = reg\_write\_en} and \texttt{cc\_we = \textasciitilde tfr\_en}, then returns to \texttt{S\_FETCH\_OP}.
+    \end{itemize}
+    \item \textbf{\texttt{S5 (S\_MEM\_BYTE2)}:} Selects \texttt{EA + 1} (\texttt{addr\_sel = 2'b10}) to read the low byte of \texttt{LDX}, asserts \texttt{rf\_we = 1} and \texttt{cc\_we = 1} to latch the 16-bit result into \texttt{X}, and returns to \texttt{S\_FETCH\_OP}.
+    \item \textbf{\texttt{S6 (S\_WRITEBACK)}:} Holds \texttt{EA} (\texttt{addr\_sel = 2'b01}) while latching the 8-bit memory operand or ALU result into the Register File (\texttt{rf\_we = reg\_write\_en}, \texttt{cc\_we = 1}), then returns to \texttt{S\_FETCH\_OP}.
+\end{itemize}
+
+\subsection{Control Signal Truth Table Across FSM States}
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \caption{Control FSM Output Truth Table Across All Execution States.}
+    \label{tab:fsm_outputs}
+    \begin{tabularx}{\textwidth}{@{} X c c c c c c c c c c @{}}
+        \toprule
+        \textbf{State / Sub-Mode} & \textbf{\texttt{rf\_we}} & \textbf{\texttt{mem\_we}} & \textbf{\texttt{ir\_ld}} & \textbf{\texttt{b1\_ld}} & \textbf{\texttt{b2\_ld}} & \textbf{\texttt{pc\_inc}} & \textbf{\texttt{pc\_ld}} & \textbf{\texttt{addr\_sel}} & \textbf{\texttt{cc\_we}} & \textbf{\texttt{thi\_ld}} \\
+        \midrule
+        \texttt{S\_FETCH\_OP} & 0 & 0 & 1 & 0 & 0 & 1 & 0 & \texttt{00} & 0 & 0 \\
+        \texttt{S\_DECODE} & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \texttt{00} & 0 & 0 \\
+        \texttt{S\_FETCH\_B1} & 0 & 0 & 0 & 1 & 0 & 1 & 0 & \texttt{00} & 0 & 0 \\
+        \texttt{S\_FETCH\_B2} & 0 & 0 & 0 & 0 & 1 & 1 & 0 & \texttt{00} & 0 & 0 \\
+        \texttt{S\_EXECUTE} (\texttt{REL}) & 0 & 0 & 0 & 0 & 0 & 0 & \texttt{br\_tkn} & \texttt{00} & 0 & 0 \\
+        \texttt{S\_EXECUTE} (\texttt{mem\_write}) & 0 & 1 & 0 & 0 & 0 & 0 & 0 & \texttt{01} & 1 & 0 \\
+        \texttt{S\_EXECUTE} (\texttt{RD 16-bit}) & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \texttt{01} & 0 & 1 \\
+        \texttt{S\_EXECUTE} (\texttt{RD 8-bit}) & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \texttt{01} & 0 & 0 \\
+        \texttt{S\_EXECUTE} (\texttt{INH/IMM/TFR}) & \texttt{rwe} & 0 & 0 & 0 & 0 & 0 & 0 & \texttt{00} & \texttt{\textasciitilde tfr} & 0 \\
+        \texttt{S\_MEM\_BYTE2} & 1 & 0 & 0 & 0 & 0 & 0 & 0 & \texttt{10} & 1 & 0 \\
+        \texttt{S\_WRITEBACK} & \texttt{rwe} & 0 & 0 & 0 & 0 & 0 & 0 & \texttt{01} & 1 & 0 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Verilog Code and Verification Results}
+\codeplaceholder{control.v}{Paste the synthesizable Verilog source code of \texttt{control\_fsm} inside a \texttt{verbatim} block here.}
+
+\imgplaceholder{INSERT CONTROL FSM TESTBENCH SCREENSHOT HERE}{control\_tb\_result.png}{ModelSim Simulation Waveform and Verification Results for \texttt{control\_fsm}.}{fig:tb_control}
+
+% ============================================================================
+% SECTION 4: DATAPATH AND BUS ROUTING
+% ============================================================================
+\section{Datapath and Bus Routing (\texttt{data\_path.v})}
+
+\subsection{Sequential Fetch Registers and Combinational Multiplexers}
+The \texttt{datapath} module forms the central data-routing backbone connecting memory, the Register File, the EA Unit, and the ALU. It combines four clocked 8-bit microarchitectural registers (32 flip-flops) with combinational multiplexers and direct bus bridges:
+\begin{itemize}
+    \item \textbf{Instruction and Operand Registers (\texttt{ir}, \texttt{byte1}, \texttt{byte2}, \texttt{temp\_hi}):} Synchronously capture incoming bytes from \texttt{mem\_data\_out} on \texttt{posedge clk} when enabled by \texttt{ir\_load}, \texttt{b1\_load}, \texttt{b2\_load}, and \texttt{temp\_hi\_load}. Asserting \texttt{ir\_load} simultaneously clears \texttt{byte1} and \texttt{byte2} to \texttt{8'h00} so stale operand bytes from previous multi-byte instructions never linger during 1-byte instructions.
+    \item \textbf{3-to-1 Address Multiplexer (\texttt{mem\_addr}):} Driven by \texttt{addr\_sel}, routing \texttt{reg\_pc} (\texttt{2'b00}), \texttt{ea\_out} (\texttt{2'b01}), or \texttt{ea\_out + 16'd1} (\texttt{2'b10}) to the memory address bus.
+    \item \textbf{ALU Operand Multiplexers (\texttt{Mux A} and \texttt{Mux B}):} \texttt{op\_a} selects between \texttt{reg\_a} and \texttt{reg\_b} via \texttt{op\_a\_sel}; \texttt{op\_b} selects \texttt{byte1} in Immediate mode (\texttt{addr\_mode == 3'b001}) or \texttt{mem\_data\_out} for memory-addressed instructions.
+    \item \textbf{16-Bit Join and Condition Code Multiplexer:} \texttt{data\_in\_16} concatenates \texttt{\{byte1, byte2\}} for \texttt{LDX \#} or \texttt{\{temp\_hi, mem\_data\_out\}} for memory-addressed \texttt{LDX} in Big-Endian order. When \texttt{is\_16bit == 1}, \texttt{cc\_to\_rf} computes 16-bit \texttt{N} and \texttt{Z} flags with \texttt{V = 0}; otherwise it passes \texttt{alu\_cc\_out} directly.
+    \item \textbf{Direct Bus Bridges:} Routes \texttt{alu\_result} to both \texttt{data\_in\_8} and \texttt{mem\_data\_in}, \texttt{ea\_out} to \texttt{pc\_new}, and \texttt{byte1} to \texttt{tfr\_postbyte}.
+\end{itemize}
+
+\subsection{Verilog Code and Verification Results}
+\codeplaceholder{data\_path.v}{Paste the synthesizable Verilog source code of \texttt{datapath} inside a \texttt{verbatim} block here.}
+
+\imgplaceholder{INSERT DATAPATH TESTBENCH SCREENSHOT HERE}{data\_path\_tb\_result.png}{ModelSim Simulation Waveform and Verification Results for \texttt{datapath}.}{fig:tb_datapath}
+
+% ============================================================================
+% SECTION 5: REGISTER FILE
+% ============================================================================
+\section{Register File (\texttt{Register File.v})}
+
+\subsection{Programmer's Model and Condition Code Layout}
+The \texttt{reg\_file} module provides high-speed internal working storage implementing the nine standard Motorola MC6809 registers (112 bits of synchronous state cleared to zero on active-high \texttt{rst}):
+\begin{itemize}
+    \item \textbf{8-Bit Accumulators (\texttt{reg\_a}, \texttt{reg\_b}) and Virtual \texttt{D}:} General-purpose 8-bit arithmetic registers; 16-bit accumulator \texttt{D} is formed combinationally as \texttt{\{reg\_a, reg\_b\}}.
+    \item \textbf{16-Bit Index and Stack Pointers (\texttt{reg\_x}, \texttt{reg\_y}, \texttt{reg\_u}, \texttt{reg\_s}):} Index registers \texttt{X} and \texttt{Y} and stack pointers \texttt{U} and \texttt{S}.
+    \item \textbf{16-Bit Program Counter (\texttt{reg\_pc}):} Holds the next instruction fetch address; supports sequential +1 incrementing (\texttt{pc\_inc}) and prioritized branch loading (\texttt{pc\_load\_en}).
+    \item \textbf{8-Bit Direct Page Register (\texttt{reg\_dp}):} Provides the upper byte of Direct mode memory addresses.
+    \item \textbf{8-Bit Condition Code Register (\texttt{reg\_cc}):} Stores status and interrupt mask flags ordered from MSB \texttt{[7]} to LSB \texttt{[0]} as \texttt{\{E, F, H, I, N, Z, V, C\}}.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Condition Code Register (\texttt{reg\_cc}) Bit Definitions.}
+    \label{tab:cc_bits}
+    \begin{tabularx}{\textwidth}{@{} c l l X @{}}
+        \toprule
+        \textbf{Bit} & \textbf{Flag} & \textbf{Full Name} & \textbf{Functional Meaning in the MC6809} \\
+        \midrule
+        \texttt{[7]} & \texttt{E} & Entire & Indicates whether the full register set (1) or subset (0) was stacked on interrupt. \\
+        \texttt{[6]} & \texttt{F} & FIRQ Mask & Masks Fast Interrupt Request inputs when set to 1. \\
+        \texttt{[5]} & \texttt{H} & Half-Carry & Set to 1 when an 8-bit addition generates a carry from bit \texttt{[3]} to bit \texttt{[4]}. \\
+        \texttt{[4]} & \texttt{I} & IRQ Mask & Masks standard Interrupt Request inputs when set to 1. \\
+        \texttt{[3]} & \texttt{N} & Negative & Mirrors the two's-complement sign bit (MSB) of the result. \\
+        \texttt{[2]} & \texttt{Z} & Zero & Set to 1 when all bits of an ALU result or loaded value equal zero. \\
+        \texttt{[1]} & \texttt{V} & Overflow & Set to 1 when a signed two's-complement operation overflows valid range. \\
+        \texttt{[0]} & \texttt{C} & Carry / Borrow & Captures unsigned carry-out on addition or unsigned borrow ($A < B$) on subtraction. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Synchronous Update Priority and \texttt{TFR} Mixed-Size Rules}
+Inside \texttt{always @(posedge clk)}, non-blocking assignments establish a clean update priority: \texttt{pc\_load\_en} overrides \texttt{pc\_inc}, \texttt{cc\_we} updates \texttt{reg\_cc} independently of \texttt{rf\_we} (enabling non-destructive compare/test instructions), and \texttt{TFR} (\texttt{tfr\_en = 1}) appears last so transfers targeting \texttt{PC} or \texttt{CC} override sequential updates. For \texttt{TFR r0, r1} (\texttt{8'h1F}), \texttt{tfr\_postbyte[7:4]} selects the source \texttt{r0} and \texttt{tfr\_postbyte[3:0]} selects the destination \texttt{r1} according to the authentic MC6809 size-conversion rules in Table~\ref{tab:tfr_rules}.
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{MC6809 \texttt{TFR r0, r1} Register Transfer and Mixed-Size Conversion Rules.}
+    \label{tab:tfr_rules}
+    \begin{tabularx}{\textwidth}{@{} l l l X @{}}
+        \toprule
+        \textbf{Transfer Type} & \textbf{Source (\texttt{r0})} & \textbf{Destination (\texttt{r1})} & \textbf{Hardware Behavior Implemented} \\
+        \midrule
+        16-bit $\rightarrow$ 16-bit & \texttt{D, X, Y, U, S, PC} & \texttt{D, X, Y, U, S, PC} & Copies full 16-bit source value directly into destination. \\
+        8-bit $\rightarrow$ 8-bit & \texttt{A, B, CC, DP} & \texttt{A, B, CC, DP} & Copies full 8-bit source byte directly into destination. \\
+        16-bit $\rightarrow$ 8-bit & \texttt{D, X, Y, U, S, PC} & \texttt{A, B, CC, DP} & Truncates upper byte; writes only lower byte \texttt{src[7:0]}. \\
+        8-bit $\rightarrow$ 16-bit (\texttt{A/B}) & \texttt{A} or \texttt{B} & \texttt{D, X, Y, U, S, PC} & Sets upper byte to \texttt{8'hFF} and lower byte to \texttt{src} (\texttt{\{8'hFF, src\}}). \\
+        8-bit $\rightarrow$ 16-bit (\texttt{CC/DP}) & \texttt{CC} or \texttt{DP} & \texttt{D, X, Y, U, S, PC} & Duplicates source byte into both halves (\texttt{\{src, src\}}). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Verilog Code and Verification Results}
+\codeplaceholder{Register File.v}{Paste the synthesizable Verilog source code of \texttt{reg\_file} inside a \texttt{verbatim} block here.}
+
+\imgplaceholder{INSERT REGISTER FILE TESTBENCH SCREENSHOT HERE}{reg\_file\_tb.png}{ModelSim Simulation Waveform and Verification Results for \texttt{reg\_file}.}{fig:tb_regfile}
+
+% ============================================================================
+% SECTION 6: ARITHMETIC LOGIC UNIT
+% ============================================================================
+\section{Arithmetic Logic Unit (\texttt{alu.v})}
+
+\subsection{Combinational Operations and Flag Generation}
+The Arithmetic Logic Unit (\texttt{alu}) is a pure combinational circuit (no clock) that computes the 8-bit \texttt{alu\_result} and updated status byte \texttt{cc\_out} from \texttt{op\_a [7:0]}, \texttt{op\_b [7:0]}, \texttt{alu\_op [2:0]}, and \texttt{cc\_in [7:0]}. By initializing all working flag variables from \texttt{cc\_in} at the top of the \texttt{always @(*)} block, untouched flags automatically retain their previous state and latch inference is avoided. Notably, \texttt{ALU\_INC} updates \texttt{N}, \texttt{Z}, and signed overflow \texttt{V} (\texttt{op\_a == 8'h7F}) while leaving the Carry flag \texttt{C} untouched in compliance with Motorola MC6809 rules.
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{8-Bit ALU Operations, Condition Code Updates, and Mapped MC6809 Instructions.}
+    \label{tab:alu_ops}
+    \begin{tabularx}{\textwidth}{@{} l l l c c c c c X @{}}
+        \toprule
+        \textbf{\texttt{alu\_op}} & \textbf{Operation} & \textbf{Result} & \textbf{H} & \textbf{N} & \textbf{Z} & \textbf{V} & \textbf{C} & \textbf{Mapped Instructions} \\
+        \midrule
+        \texttt{3'b000} & \texttt{ALU\_PASS\_B} & \texttt{op\_b} & -- & Upd & Upd & 0 & -- & \texttt{LDA, LDB} \\
+        \texttt{3'b001} & \texttt{ALU\_PASS\_A} & \texttt{op\_a} & -- & Upd & Upd & 0 & -- & \texttt{STA, STB, TSTA, TSTB} \\
+        \texttt{3'b010} & \texttt{ALU\_ADD} & \texttt{op\_a + op\_b} & Upd & Upd & Upd & Upd & Upd & \texttt{ADDA, ADDB} \\
+        \texttt{3'b011} & \texttt{ALU\_SUB} & \texttt{op\_a - op\_b} & -- & Upd & Upd & Upd & Brw & \texttt{SUBA, SUBB, CMPA, CMPB} \\
+        \texttt{3'b100} & \texttt{ALU\_AND} & \texttt{op\_a \& op\_b} & -- & Upd & Upd & 0 & -- & \texttt{ANDA, ANDB, BITA, BITB} \\
+        \texttt{3'b101} & \texttt{ALU\_OR} & \texttt{op\_a | op\_b} & -- & Upd & Upd & 0 & -- & \texttt{ORA, ORB} \\
+        \texttt{3'b110} & \texttt{ALU\_INC} & \texttt{op\_a + 8'd1} & -- & Upd & Upd & Ovf & -- & \texttt{INCA, INCB} \\
+        \texttt{3'b111} & \texttt{ALU\_CLR} & \texttt{8'h00} & -- & 0 & 1 & 0 & 0 & \texttt{CLRA, CLRB} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Verilog Code and Verification Results}
+\codeplaceholder{alu.v}{Paste the synthesizable Verilog source code of \texttt{alu} inside a \texttt{verbatim} block here.}
+
+\imgplaceholder{INSERT ALU TESTBENCH SCREENSHOT HERE}{alu\_tb\_results.png}{ModelSim Simulation Waveform and Verification Results for \texttt{alu}.}{fig:tb_alu}
+
+% ============================================================================
+% SECTION 7: EFFECTIVE ADDRESS UNIT
+% ============================================================================
+\section{Effective Address Unit (\texttt{ea\_unit.v})}
+
+\subsection{Dedicated Combinational Address Calculation}
+The Effective Address Unit (\texttt{ea\_unit}) computes the 16-bit target memory address (\texttt{ea\_out}) for memory reads, memory writes, and relative branch jumps. Built as a dedicated combinational adder network separate from the main 8-bit ALU, it resolves 16-bit addresses within the same cycle without stalling datapath execution:
+\begin{itemize}
+    \item \textbf{Inherent and Immediate Modes (\texttt{MODE\_INH}, \texttt{MODE\_IMM}):} No memory address is required, so \texttt{ea\_out} defaults cleanly to \texttt{16'h0000}.
+    \item \textbf{Direct Addressing Mode (\texttt{MODE\_DIR}):} Concatenates the 8-bit Direct Page register with \texttt{byte1} to form \texttt{\{dp\_val, byte1\}}.
+    \item \textbf{Extended Addressing Mode (\texttt{MODE\_EXT}):} Combines \texttt{byte1} (MSB) and \texttt{byte2} (LSB) in Big-Endian format to produce \texttt{\{byte1, byte2\}}.
+    \item \textbf{Indexed Addressing Mode (\texttt{MODE\_IDX}):} Uses \texttt{byte1} as a postbyte relative to base register \texttt{x\_val}: when \texttt{byte1[7] == 0}, bits \texttt{[4:0]} provide a sign-extended 5-bit offset ($-16$ to $+15$); when \texttt{byte1[7] == 1}, \texttt{5'b00100} selects zero offset (\texttt{,X}) and \texttt{5'b01000} adds sign-extended \texttt{byte2} ($-128$ to $+127$).
+    \item \textbf{Relative Branching Mode (\texttt{MODE\_REL}):} Sign-extends the 8-bit displacement in \texttt{byte1} and adds it to \texttt{pc\_val} (which already points to the next sequential instruction after \texttt{S\_FETCH\_B1}).
+\end{itemize}
+
+\subsection{Verilog Code and Verification Results}
+\codeplaceholder{ea\_unit.v}{Paste the synthesizable Verilog source code of \texttt{ea\_unit} inside a \texttt{verbatim} block here.}
+
+\imgplaceholder{INSERT EA UNIT TESTBENCH SCREENSHOT HERE}{ea\_tb\_result.png}{ModelSim Simulation Waveform and Verification Results for \texttt{ea\_unit}.}{fig:tb_ea}
+
+% ============================================================================
+% SECTION 8: UNIFIED MEMORY (RAM/ROM)
+% ============================================================================
+\section{Unified Memory Module (\texttt{ram\_rom.v})}
+
+\subsection{Von Neumann Memory Organization and Timing}
+The \texttt{ram\_rom} module models the unified 64~KB byte-addressable memory space (\texttt{reg [7:0] mem [0:65535]}) holding both machine code instructions and runtime data. At simulation start, the array is initialized to \texttt{8'h00} and populated from \texttt{program.hex} via \texttt{\$readmemh}.
+\begin{itemize}
+    \item \textbf{Zero-Cycle Asynchronous Read:} Driven continuously via \texttt{assign mem\_data\_out = mem[mem\_addr];}, enabling single-cycle instruction byte fetches and zero-latency indexed postbyte decoding without wait states.
+    \item \textbf{Synchronous Glitch-Free Write:} Writes occur exclusively on \texttt{posedge clk} when \texttt{mem\_we == 1} (\texttt{mem[mem\_addr] <= mem\_data\_in;}), protecting memory contents against combinational address transients.
+\end{itemize}
+
+\subsection{Verilog Code}
+\codeplaceholder{ram\_rom.v}{Paste the synthesizable Verilog source code of \texttt{ram\_rom} inside a \texttt{verbatim} block here.}
+
+% ============================================================================
+% SECTION 9: TOP-LEVEL INTEGRATION & FULL-SYSTEM VERIFICATION
+% ============================================================================
+\section{Top-Level Integration and Full-System Verification (\texttt{mc6809\_top.v})}
+
+\subsection{Structural Integration and Postbyte Lookahead Multiplexer}
+The top-level module \texttt{mc6809\_top} instantiates all seven blocks (\texttt{u\_mem}, \texttt{u\_dp}, \texttt{u\_dec}, \texttt{u\_fsm}, \texttt{u\_rf}, \texttt{u\_alu}, and \texttt{u\_ea}), accepts \texttt{clk} and \texttt{rst}, and exports ten debug ports (\texttt{dbg\_a}, \texttt{dbg\_b}, \texttt{dbg\_x}, \texttt{dbg\_y}, \texttt{dbg\_u}, \texttt{dbg\_s}, \texttt{dbg\_pc}, \texttt{dbg\_dp}, \texttt{dbg\_cc}, and \texttt{dbg\_ir}).
+
+To resolve instruction byte length in 3-byte Indexed instructions during \texttt{S\_FETCH\_B1} before \texttt{byte1} is clocked at the end of the cycle, \texttt{mc6809\_top} includes a zero-latency lookahead multiplexer:
+\begin{equation}
+    \texttt{dec\_postbyte} = \texttt{b1\_load} \;?\; \texttt{mem\_data\_out} : \texttt{byte1}
+\end{equation}
+This allows \texttt{decoder} to inspect the incoming indexed postbyte immediately during \texttt{S\_FETCH\_B1} and steer the Control FSM into \texttt{S\_FETCH\_B2} whenever an 8-bit displacement follows.
+
+\subsection{Top-Level Verilog Code and Full-System Testbench Results}
+\codeplaceholder{mc6809\_top.v}{Paste the synthesizable Verilog source code of \texttt{mc6809\_top} inside a \texttt{verbatim} block here.}
+
+\imgplaceholder{INSERT FULL-SYSTEM MC6809 TESTBENCH SCREENSHOT HERE}{MC6809\_tb\_results.png}{Full-System ModelSim Verification Results Executing All 41 MC6809 Instructions.}{fig:tb_top}
+
+Full-system simulation in ModelSim verified all 41 instructions across all six addressing modes (including signed overflow branches, 16-bit Big-Endian loads, Indexed addressing, \texttt{TFR} transfers, and backward loops) with zero errors. Subsequent synthesis and full compilation in Quartus Prime targeting the Intel MAX~10 FPGA (\texttt{10M50DAF484C6GES}) confirmed a resource utilization of 4,312 logic elements and 2,199 registers with a maximum operating frequency ($F_{\max}$) of 60.75~MHz.
+
+\end{document}

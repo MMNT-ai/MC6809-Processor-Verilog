@@ -1,0 +1,25 @@
+# ModelSim / Questa
+work/
+*.wlf
+*.mpf
+*.cr.mti
+transcript
+
+# Quartus
+db/
+incremental_db/
+output_files/
+simulation/
+*.qws
+*.sof
+*.pof
+*.rpt
+*.summary
+
+# Build / editor
+*.vvp
+*.vcd
+*.bak
+.DS_Store
+Thumbs.db
+.vscode/
