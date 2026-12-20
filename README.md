@@ -111,7 +111,7 @@ The design is plain Verilog-2001 and also opens directly in ModelSim/Questa: add
 
 ## Report
 
-The complete write-up — architecture, instruction set and RTL notation, per-module design, and verification results — is in [`docs/MC6809_Processor_Report.pdf`](docs/MC6809_Processor_Report.pdf), with its LaTeX source in [`docs/report.tex`](docs/report.tex).
+The complete write-up — architecture, instruction set and RTL notation, per-module design, and verification results — is in [`docs/MC6809_Processor_Report.pdf`](docs/MC6809_Processor_Report.pdf).
 
 ## License
 
